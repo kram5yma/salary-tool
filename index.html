@@ -17,6 +17,78 @@
     color: #333;
   }
 
+  .month-daily-summary {
+  margin-top: 10px;
+  background: #fff0f6;
+  border: 1px solid #f8bbd0;
+  border-radius: 14px;
+  padding: 12px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.month-daily-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 1px dashed #f3c4d6;
+  font-size: 14px;
+}
+
+.month-daily-row:last-child {
+  border-bottom: none;
+}
+
+.month-daily-date {
+  color: #c2185b;
+  font-weight: bold;
+}
+
+.month-daily-value {
+  color: #d63384;
+  font-weight: bold;
+}
+
+  .date-detail-box {
+  margin-top: 10px;
+  background: #fff0f6;
+  border: 1px solid #f8bbd0;
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.date-detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.date-detail-label {
+  font-size: 14px;
+  font-weight: bold;
+  color: #c2185b;
+}
+
+.date-detail-value {
+  font-size: 20px;
+  font-weight: bold;
+  color: #d63384;
+}
+
+.date-detail-note {
+  background: #fff;
+  border-radius: 10px;
+  padding: 10px;
+  border: 1px solid #f3c4d6;
+  color: #555;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
   .container {
     max-width: 1100px;
     margin: 0 auto;
@@ -249,15 +321,29 @@
       <h2>查詢區</h2>
       <div class="grid-2">
         <div class="field">
-          <label for="searchDate">查詢日期（查看當日明細）</label>
-          <input type="date" id="searchDate" onchange="renderTable()" />
-        </div>
+  <label for="searchDate">查詢日期（查看當日明細）</label>
+  <input type="date" id="searchDate" onchange="renderTable()" />
 
-        <div class="field">
-          <label for="searchMonth">查詢月份（查看當月總薪資）</label>
-          <input type="month" id="searchMonth" onchange="renderTable()" />
-        </div>
+  <div id="dateDetailBox" class="date-detail-box" style="display:none;">
+    <div class="date-detail-item">
+      <span class="date-detail-label">當日總薪資</span>
+      <span class="date-detail-value" id="selectedDateTotal">0</span>
+    </div>
+    <div class="date-detail-note">
+      <div class="date-detail-label">當日備註</div>
+      <div id="selectedDateNotes">-</div>
+    </div>
+  </div>
+</div>
+
+       <div class="field">
+  <label for="searchMonth">查詢月份（查看當月總薪資）</label>
+  <input type="month" id="searchMonth" onchange="renderTable()" />
+  <div id="monthDailySummary" class="month-daily-summary" style="display:none;"></div>
+</div>
       </div>
+
+      <div id="monthDailySummary" class="month-daily-summary" style="display:none;"></div>
 
       <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
         <button onclick="renderTable()">查詢</button>
@@ -378,66 +464,94 @@
     }
 
     function renderTable() {
-      const tbody = document.getElementById("recordTableBody");
-      const searchDate = document.getElementById("searchDate").value;
-      const searchMonth = document.getElementById("searchMonth").value;
+  const tbody = document.getElementById("recordTableBody");
+  const searchDate = document.getElementById("searchDate").value;
+  const searchMonth = document.getElementById("searchMonth").value;
 
-      let filtered = [...records];
+  let filtered = [...records];
 
-      if (searchDate) {
-        filtered = filtered.filter(item => item.date === searchDate);
+  if (searchDate) {
+    filtered = filtered.filter(item => item.date === searchDate);
+  }
+
+  tbody.innerHTML = "";
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8">查無資料</td></tr>`;
+  } else {
+    filtered.forEach(item => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${item.date}</td>
+        <td>${formatNumber(item.salary)}</td>
+        <td>${formatNumber(item.overtime)}</td>
+        <td>${formatNumber(item.totalSalary)}</td>
+        <td>${formatNumber(item.tip)}</td>
+        <td>${formatNumber(item.monthSalary)}</td>
+        <td>${item.note || "-"}</td>
+        <td>
+          <button class="btn-danger" onclick="deleteRecord(${item.id})">刪除</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  let dayRecords = searchDate
+    ? records.filter(item => item.date === searchDate)
+    : [];
+
+  const daySalaryTotal = dayRecords.reduce((sum, item) => sum + item.totalSalary, 0);
+  const dayTipTotal = dayRecords.reduce((sum, item) => sum + item.tip, 0);
+
+  let monthRecords = records;
+  if (searchMonth) {
+    monthRecords = records.filter(item => item.date.startsWith(searchMonth));
+  } else {
+    const now = new Date();
+    const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    monthRecords = records.filter(item => item.date.startsWith(currentMonth));
+  }
+
+  const monthTotal = monthRecords.reduce((sum, item) => sum + item.monthSalary, 0);
+
+  document.getElementById("daySalaryTotal").textContent = formatNumber(daySalaryTotal);
+  document.getElementById("dayTipTotal").textContent = formatNumber(dayTipTotal);
+  document.getElementById("monthTotal").textContent = formatNumber(monthTotal);
+  document.getElementById("recordCount").textContent = formatNumber(records.length);
+
+  // 當月每日總薪資
+  const monthDailySummary = document.getElementById("monthDailySummary");
+
+  if (searchMonth && monthDailySummary) {
+    const dailyMap = {};
+
+    monthRecords.forEach(item => {
+      if (!dailyMap[item.date]) {
+        dailyMap[item.date] = 0;
       }
+      dailyMap[item.date] += item.totalSalary; // 這裡是每日總薪資 = 薪水 + 二次
+    });
 
-      tbody.innerHTML = "";
+    const sortedDates = Object.keys(dailyMap).sort();
 
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8">查無資料</td></tr>`;
-      } else {
-        filtered.forEach(item => {
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td>${item.date}</td>
-            <td>${formatNumber(item.salary)}</td>
-            <td>${formatNumber(item.overtime)}</td>
-            <td>${formatNumber(item.totalSalary)}</td>
-            <td>${formatNumber(item.tip)}</td>
-            <td>${formatNumber(item.monthSalary)}</td>
-            <td>${item.note || "-"}</td>
-            <td>
-              <button class="btn-danger" onclick="deleteRecord(${item.id})">刪除</button>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
-      }
-
-      let dayRecords = records;
-      if (searchDate) {
-        dayRecords = records.filter(item => item.date === searchDate);
-      } else {
-        dayRecords = [];
-      }
-
-      const daySalaryTotal = dayRecords.reduce((sum, item) => sum + item.totalSalary, 0);
-      const dayTipTotal = dayRecords.reduce((sum, item) => sum + item.tip, 0);
-
-      let monthRecords = records;
-      if (searchMonth) {
-        monthRecords = records.filter(item => item.date.startsWith(searchMonth));
-      } else {
-        const currentMonth = new Date().toISOString().slice(0, 7);
-        monthRecords = records.filter(item => item.date.startsWith(currentMonth));
-      }
-
-      const monthTotal = monthRecords.reduce((sum, item) => sum + item.monthSalary, 0);
-
-      document.getElementById("daySalaryTotal").textContent = formatNumber(daySalaryTotal);
-      document.getElementById("dayTipTotal").textContent = formatNumber(dayTipTotal);
-      document.getElementById("monthTotal").textContent = formatNumber(monthTotal);
-      document.getElementById("recordCount").textContent = formatNumber(records.length);
+    if (sortedDates.length > 0) {
+      monthDailySummary.style.display = "block";
+      monthDailySummary.innerHTML = sortedDates.map(date => `
+        <div class="month-daily-row">
+          <span class="month-daily-date">${date}</span>
+          <span class="month-daily-value">${formatNumber(dailyMap[date])}</span>
+        </div>
+      `).join("");
+    } else {
+      monthDailySummary.style.display = "block";
+      monthDailySummary.innerHTML = `<div class="month-daily-row"><span class="month-daily-date">這個月份沒有資料</span><span class="month-daily-value">0</span></div>`;
     }
-
-    renderTable();
+  } else if (monthDailySummary) {
+    monthDailySummary.style.display = "none";
+    monthDailySummary.innerHTML = "";
+  }
+}
   </script>
 </body>
 </html>
