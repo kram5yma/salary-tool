@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>薪資記錄表</title>
+  <style>
+  * {
+    box-sizing: border-box;
+    font-family: "Microsoft JhengHei", sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 16px;
+    background: linear-gradient(135deg, #ffe4ec, #ffd6e7);
+    color: #333;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 30px;
+    margin-bottom: 20px;
+    color: #d63384;
+    font-weight: 800;
+  }
+
+  h2 {
+    font-size: 22px;
+    margin-bottom: 14px;
+    color: #c2185b;
+  }
+
+  /* 卡片 */
+  .card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 25px rgba(255, 105, 180, 0.15);
+  }
+
+  /* 輸入欄位 */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #b03060;
+  }
+
+  input, textarea {
+    border: 1px solid #ffc0cb;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 15px;
+    transition: 0.2s;
+    background: #fff0f5;
+  }
+
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: #ff69b4;
+    box-shadow: 0 0 6px rgba(255, 105, 180, 0.3);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 42px;
+  }
+
+  /* 按鈕 */
+  button {
+    border: none;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(135deg, #ff6fa5, #ff4d8d);
+    color: white;
+    transition: 0.2s;
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(255, 105, 180, 0.3);
+  }
+
+  .btn-secondary {
+    background: #f8b6c1;
+  }
+
+  .btn-danger {
+    background: #ff4d6d;
+  }
+
+  /* summary 卡 */
+  .summary-boxes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .summary-item {
+    background: linear-gradient(135deg, #fff0f5, #ffe4ec);
+    border-radius: 16px;
+    padding: 14px;
+    text-align: center;
+    border: 1px solid #ffc0cb;
+  }
+
+  .summary-item .title {
+    font-size: 13px;
+    color: #a64d79;
+    margin-bottom: 6px;
+  }
+
+  .summary-item .value {
+    font-size: 22px;
+    font-weight: bold;
+    color: #d63384;
+  }
+
+  /* 表格 */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  th {
+    background: #ffb6c1;
+    color: #fff;
+    font-size: 14px;
+  }
+
+  td, th {
+    padding: 12px 10px;
+    text-align: center;
+    font-size: 14px;
+  }
+
+  tr:nth-child(even) {
+    background: #fff5f8;
+  }
+
+  tr:hover {
+    background: #ffe4ec;
+  }
+
+  .muted {
+    color: #a66;
+    font-size: 13px;
+  }
+
+  /* 手機優化 */
+  @media (max-width: 768px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .grid-2 {
+      grid-template-columns: 1fr;
+    }
+
+    .summary-boxes {
+      grid-template-columns: 1fr;
+    }
+
+    h1 {
+      font-size: 24px;
+    }
+
+    .card {
+      padding: 14px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>薪資記錄表</h1>
+
+    <div class="card">
+      <h2>新增明細</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="date">日期</label>
+          <input type="date" id="date" />
+        </div>
+
+        <div class="field">
+          <label for="salary">薪水</label>
+          <input type="number" id="salary" placeholder="請輸入薪水" min="0" />
+        </div>
+
+        <div class="field">
+          <label for="overtime">二次</label>
+          <input type="number" id="overtime" placeholder="請輸入二次" min="0" />
+        </div>
+
+        <div class="field">
+          <label for="tip">小費</label>
+          <input type="number" id="tip" placeholder="請輸入小費" min="0" />
+        </div>
+
+        <div class="field" style="grid-column: span 2;">
+          <label for="note">備註</label>
+          <textarea id="note" placeholder="請輸入備註"></textarea>
+        </div>
+      </div>
+
+      <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button onclick="addRecord()">新增明細</button>
+        <button class="btn-secondary" onclick="resetForm()">清空輸入</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>查詢區</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="searchDate">查詢日期（查看當日明細）</label>
+          <input type="date" id="searchDate" onchange="renderTable()" />
+        </div>
+
+        <div class="field">
+          <label for="searchMonth">查詢月份（查看當月總薪資）</label>
+          <input type="month" id="searchMonth" onchange="renderTable()" />
+        </div>
+      </div>
+
+      <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button onclick="renderTable()">查詢</button>
+        <button class="btn-secondary" onclick="clearSearch()">清除查詢</button>
+      </div>
+
+      <div class="summary-boxes">
+        <div class="summary-item">
+          <div class="title">當日總薪水（薪水+二次）</div>
+          <div class="value" id="daySalaryTotal">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="title">當日小費</div>
+          <div class="value" id="dayTipTotal">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="title">當月總薪資</div>
+          <div class="value" id="monthTotal">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="title">目前資料筆數</div>
+          <div class="value" id="recordCount">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>明細列表</h2>
+      <div class="muted">欄位說明：總薪水 = 薪水 + 二次；當月薪資 = 薪水 + 二次 + 小費</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>薪水</th>
+              <th>二次</th>
+              <th>總薪水</th>
+              <th>小費</th>
+              <th>當月薪資</th>
+              <th>備註</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="recordTableBody">
+            <tr>
+              <td colspan="8">目前沒有資料</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let records = JSON.parse(localStorage.getItem("salaryRecords")) || [];
+
+    function saveRecords() {
+      localStorage.setItem("salaryRecords", JSON.stringify(records));
+    }
+
+    function formatNumber(num) {
+      return Number(num || 0).toLocaleString("zh-TW");
+    }
+
+    function addRecord() {
+      const date = document.getElementById("date").value;
+      const salary = Number(document.getElementById("salary").value) || 0;
+      const overtime = Number(document.getElementById("overtime").value) || 0;
+      const tip = Number(document.getElementById("tip").value) || 0;
+      const note = document.getElementById("note").value.trim();
+
+      if (!date) {
+        alert("請先輸入日期");
+        return;
+      }
+
+      const totalSalary = salary + overtime;
+      const monthSalary = salary + overtime + tip;
+
+      records.push({
+        id: Date.now(),
+        date,
+        salary,
+        overtime,
+        tip,
+        note,
+        totalSalary,
+        monthSalary
+      });
+
+      records.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      saveRecords();
+      resetForm();
+      renderTable();
+    }
+
+    function resetForm() {
+      document.getElementById("date").value = "";
+      document.getElementById("salary").value = "";
+      document.getElementById("overtime").value = "";
+      document.getElementById("tip").value = "";
+      document.getElementById("note").value = "";
+    }
+
+    function clearSearch() {
+      document.getElementById("searchDate").value = "";
+      document.getElementById("searchMonth").value = "";
+      renderTable();
+    }
+
+    function deleteRecord(id) {
+      if (!confirm("確定要刪除這筆資料嗎？")) return;
+      records = records.filter(item => item.id !== id);
+      saveRecords();
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("recordTableBody");
+      const searchDate = document.getElementById("searchDate").value;
+      const searchMonth = document.getElementById("searchMonth").value;
+
+      let filtered = [...records];
+
+      if (searchDate) {
+        filtered = filtered.filter(item => item.date === searchDate);
+      }
+
+      tbody.innerHTML = "";
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8">查無資料</td></tr>`;
+      } else {
+        filtered.forEach(item => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${item.date}</td>
+            <td>${formatNumber(item.salary)}</td>
+            <td>${formatNumber(item.overtime)}</td>
+            <td>${formatNumber(item.totalSalary)}</td>
+            <td>${formatNumber(item.tip)}</td>
+            <td>${formatNumber(item.monthSalary)}</td>
+            <td>${item.note || "-"}</td>
+            <td>
+              <button class="btn-danger" onclick="deleteRecord(${item.id})">刪除</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      let dayRecords = records;
+      if (searchDate) {
+        dayRecords = records.filter(item => item.date === searchDate);
+      } else {
+        dayRecords = [];
+      }
+
+      const daySalaryTotal = dayRecords.reduce((sum, item) => sum + item.totalSalary, 0);
+      const dayTipTotal = dayRecords.reduce((sum, item) => sum + item.tip, 0);
+
+      let monthRecords = records;
+      if (searchMonth) {
+        monthRecords = records.filter(item => item.date.startsWith(searchMonth));
+      } else {
+        const currentMonth = new Date().toISOString().slice(0, 7);
+        monthRecords = records.filter(item => item.date.startsWith(currentMonth));
+      }
+
+      const monthTotal = monthRecords.reduce((sum, item) => sum + item.monthSalary, 0);
+
+      document.getElementById("daySalaryTotal").textContent = formatNumber(daySalaryTotal);
+      document.getElementById("dayTipTotal").textContent = formatNumber(dayTipTotal);
+      document.getElementById("monthTotal").textContent = formatNumber(monthTotal);
+      document.getElementById("recordCount").textContent = formatNumber(records.length);
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
